@@ -1,0 +1,17 @@
+{
+  "ai-team-safety-guard": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/safety-guard.mjs --tool antigravity",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
