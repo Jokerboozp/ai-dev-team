@@ -17,6 +17,8 @@ description: 系统化接手陌生 Java/Go/IoT 历史项目，分模块梳理架
    - 配置文件（`application*.yml`、不含敏感密钥），提取中间件清单（MySQL/PG/Oracle、Redis、Kafka、MQTT、InfluxDB、Nacos 等）。
 
 ### 第 2 步：并行分面深度取证（最多 3 个只读 `codebase-analyst` 并行）
+> 派发时必须使用轻量高速模型：Antigravity 调用 `invoke_subagent` 显式传 `Model: "Gemini Helium (High)"`（禁止 `inherit`）；Codex 使用 `codebase-analyst` (`gpt-6.1-terra` high)。
+
 将大型历史项目拆分为 3 个互不重叠的只读调研切片：
 - **切片 A（业务与接口）**：Controller/API 清单、核心 Service 业务域、鉴权方式、全局异常处理。
 - **切片 B（数据与任务）**：Entity/Mapper/DDL 表关系、核心索引、Redis Key 前缀、MQ 主题/消费者、定时任务（`@Scheduled`/XXL-JOB/Quartz）。

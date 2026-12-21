@@ -33,13 +33,20 @@
 - **防重复扫仓**：派发子 Agent 时必须附带精简任务包（目标、已知关键文件路径、约束、期望输出格式），禁止让每个子 Agent 各自重扫整个仓库。
 - **防死循环**：`backend-engineer` 与 `qa-reviewer` 的修复-复审循环最多 **2 轮**；第 2 轮仍未收敛则立即升级给人类裁决。
 
-## 4. 固定子 Agent 通讯录
-- `codebase-analyst`（只读）：代码考古、调用链追踪、表结构与模块依赖梳理。
-- `architect-designer`（只读）：需求建模、库表与接口设计、并发/事务/幂等评估、ADR 草案。
-- `backend-engineer`（可写）：Java/Go 业务开发、协议解析器、最小 Bug 修复、单测编写与运行。
-- `qa-reviewer`（只读 + 验测）：独立代码审查（P0/P1/P2 分级）、测试真实性核验。
-- `debug-investigator`（只读）：偶发/复杂 Bug 的假设驱动根因分析与复现设计。
-- `protocol-specialist`（只读，按需）：物联网/无人机/视频私有协议逐字节解析与回放样例设计。
+## 4. 固定子 Agent 通讯录与强制模型分层
+
+派发子 Agent 时，**必须严格执行以下模型分层（禁止默认 `inherit` 继承主会话模型）**：
+
+| 子 Agent 标识 | 权限 | 职责 | Antigravity (`invoke_subagent` 必填 `Model`) | Codex (`.codex/agents/*.toml`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `codebase-analyst` | 只读 | 代码考古、调用链追踪、表结构与模块依赖梳理 | **`Gemini Helium (High)`** | `gpt-6.1-terra` (`high`) |
+| `architect-designer` | 只读 | 需求建模、库表与接口设计、并发/事务/幂等评估、ADR | **`Gemini Neon (High)`** | `gpt-6.3-astra` (`high`) |
+| `backend-engineer` | 可写 | Java/Go 业务开发、协议解析器、最小修复、单测 | **`Gemini Neon (High)`** | `gpt-6.3-astra` (`high`) |
+| `qa-reviewer` | 只读+验测 | 独立代码审查（P0/P1/P2）、测试真实性核验 | **`Gemini Neon (High)`** | `gpt-6.3-astra` (`high`) |
+| `debug-investigator` | 只读 | 偶发/复杂 Bug 假设驱动根因分析与复现设计 | **`Gemini Neon (High)`** | `gpt-6.3-astra` (`high`) |
+| `protocol-specialist` | 只读(按需) | 物联网/无人机/视频私有协议逐字节解析与回放样例 | **`Gemini Neon (High)`** | `gpt-6.3-astra` (`high`) |
+
+> **Antigravity 派发铁律**：每次调用 `invoke_subagent` 时，必须按上表**显式传入 `Model` 参数**（例如派发任何代码探索/切片分析子 Agent 时，必须传 `Model: "Gemini Helium (High)"`，不得留空或使用 `inherit`）。
 
 ## 5. 知识库与跨工具交接纪律
 - 按需加载：仅读 `docs/ai-kb/INDEX.md` 索引，再按任务需求精准打开对应子文档，不整目录全量灌入上下文。
